@@ -163,7 +163,7 @@ public class AllAppsState extends LauncherState {
         return new PageAlphaProvider(DECELERATE_2) {
             @Override
             public float getPageAlpha(int pageIndex) {
-                return isWorkspaceVisible(launcher.getDeviceProfile())
+                return isWorkspaceVisible(launcher)
                         ? superPageAlphaProvider.getPageAlpha(pageIndex)
                         : 0;
             }
@@ -173,14 +173,16 @@ public class AllAppsState extends LauncherState {
     @Override
     public int getVisibleElements(Launcher launcher) {
         int elements = ALL_APPS_CONTENT | FLOATING_SEARCH_BAR;
-        if (isWorkspaceVisible(launcher.getDeviceProfile())) {
+        if (isWorkspaceVisible(launcher)) {
             elements |= HOTSEAT_ICONS;
         }
         return elements;
     }
 
-    private static boolean isWorkspaceVisible(DeviceProfile deviceProfile) {
-        return deviceProfile.getDeviceProperties().isTablet() || (Flags.allAppsSheetForHandheld() && Flags.allAppsBlur());
+    private static boolean isWorkspaceVisible(Launcher launcher) {
+        // LC-Note: The drawer can be transparent. Without blur, the home screen would shine through it.
+        return launcher.getDeviceProfile().getDeviceProperties().isTablet()
+                || (Flags.allAppsSheetForHandheld() && launcher.isAllAppsBackgroundBlurEnabled());
     }
 
     @Override
